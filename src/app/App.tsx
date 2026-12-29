@@ -1,7 +1,61 @@
+import { useEffect } from 'react';
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AppShell } from '../components/layout/AppShell';
+import { ensureDefaultCategories } from '../database/repositories/categories';
+import { AccountsPage } from '../modules/accounts/AccountsPage';
+import { DashboardPage } from '../modules/dashboard/DashboardPage';
+import { MorePage } from '../modules/more/MorePage';
+import { SettingsPage } from '../modules/settings/SettingsPage';
+import { ComingSoonPage } from '../modules/common/ComingSoonPage';
+import { usePreferences } from './preferences';
+
 export default function App() {
+  const language = usePreferences((s) => s.language);
+  const theme = usePreferences((s) => s.theme);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+  }, [language]);
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => {
+      const dark = theme === 'dark' || (theme === 'system' && media.matches);
+      document.documentElement.classList.toggle('dark', dark);
+    };
+    apply();
+    if (theme !== 'system') return;
+    media.addEventListener('change', apply);
+    return () => media.removeEventListener('change', apply);
+  }, [theme]);
+
+  useEffect(() => {
+    ensureDefaultCategories().catch((error: unknown) => {
+      console.error('Failed to seed default categories', error);
+    });
+  }, []);
+
   return (
-    <main className="flex min-h-dvh items-center justify-center p-6">
-      <h1 className="text-2xl font-bold">مصروفي · Masroofi</h1>
-    </main>
+    <HashRouter>
+      <Routes>
+        <Route element={<AppShell />}>
+          <Route index element={<DashboardPage />} />
+          <Route path="operations" element={<ComingSoonPage labelKey="nav.operations" />} />
+          <Route path="budget" element={<ComingSoonPage labelKey="nav.budget" />} />
+          <Route path="reports" element={<ComingSoonPage labelKey="nav.reports" />} />
+          <Route path="more" element={<MorePage />} />
+          <Route path="accounts" element={<AccountsPage />} />
+          <Route path="savings" element={<ComingSoonPage labelKey="more.savings" />} />
+          <Route path="debts" element={<ComingSoonPage labelKey="more.debts" />} />
+          <Route path="calendar" element={<ComingSoonPage labelKey="more.calendar" />} />
+          <Route path="purchases" element={<ComingSoonPage labelKey="more.purchases" />} />
+          <Route path="challenges" element={<ComingSoonPage labelKey="more.challenges" />} />
+          <Route path="calculators" element={<ComingSoonPage labelKey="more.calculators" />} />
+          <Route path="settings" element={<SettingsPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </HashRouter>
   );
 }
