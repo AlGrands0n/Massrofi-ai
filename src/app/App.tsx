@@ -7,6 +7,7 @@ import { DashboardPage } from '../modules/dashboard/DashboardPage';
 import { MorePage } from '../modules/more/MorePage';
 import { OperationsPage } from '../modules/operations/OperationsPage';
 import { CategoriesPage } from '../modules/categories/CategoriesPage';
+import { BudgetPage } from '../modules/budget/BudgetPage';
 import { SavingsPage } from '../modules/savings/SavingsPage';
 import { DebtsPage } from '../modules/debts/DebtsPage';
 import { SettingsPage } from '../modules/settings/SettingsPage';
@@ -46,7 +47,7 @@ export default function App() {
         <Route element={<AppShell />}>
           <Route index element={<DashboardPage />} />
           <Route path="operations" element={<OperationsPage />} />
-          <Route path="budget" element={<ComingSoonPage labelKey="nav.budget" />} />
+          <Route path="budget" element={<BudgetPage />} />
           <Route path="reports" element={<ComingSoonPage labelKey="nav.reports" />} />
           <Route path="more" element={<MorePage />} />
           <Route path="accounts" element={<AccountsPage />} />
