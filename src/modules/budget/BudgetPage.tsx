@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { createBudget, deleteBudget, listBudgets } from '../../database/repositories/budgets';
+import { createBudget, deleteBudget, listBudgets, updateBudget } from '../../database/repositories/budgets';
 import { listCategories } from '../../database/repositories/categories';
 import { listTransactions } from '../../database/repositories/transactions';
 import { usePreferences } from '../../app/preferences';
 import { errorMessage, useT } from '../../i18n/translate';
 import type { TranslationKey } from '../../i18n/en';
-import { DEFAULT_CURRENCIES, getCurrency, parseMinor } from '../../services/finance/money';
+import { DEFAULT_CURRENCIES, getCurrency, minorToDecimal, parseMinor } from '../../services/finance/money';
 import { budgetStatus, type BudgetStatus } from '../../services/finance/budgets';
 import { lastDayOfMonth, todayIso } from '../../utils/date';
 import type { Budget, BudgetPeriodKind, Category } from '../../types/finance';
@@ -40,7 +40,7 @@ export function BudgetPage() {
         action={!showForm ? <Button onClick={() => setShowForm(true)}>{t('budget.new')}</Button> : null}
       />
 
-      {showForm ? <NewBudgetForm categories={data.categories} onDone={() => setShowForm(false)} /> : null}
+      {showForm ? <BudgetForm categories={data.categories} editing={null} onDone={() => setShowForm(false)} /> : null}
 
       {data.budgets.length === 0 ? (
         <EmptyState message={t('budget.empty')} />
@@ -61,19 +61,30 @@ export function BudgetPage() {
   );
 }
 
-function NewBudgetForm({ categories, onDone }: { categories: Category[]; onDone: () => void }) {
+interface BudgetFormProps {
+  categories: Category[];
+  /** Null creates a budget; a budget is edited in place. */
+  editing: Budget | null;
+  onDone: () => void;
+}
+
+/**
+ * Creates or edits a budget. When editing, the currency and period type are fixed: the repository
+ * keeps them because past periods were measured with them.
+ */
+function BudgetForm({ categories, editing, onDone }: BudgetFormProps) {
   const t = useT();
   const lang = usePreferences((s) => s.language);
   const today = todayIso();
-  const [name, setName] = useState('');
-  const [currency, setCurrency] = useState('USD');
-  const [amount, setAmount] = useState('');
-  const [periodKind, setPeriodKind] = useState<BudgetPeriodKind>('monthly');
-  const [startDate, setStartDate] = useState(`${today.slice(0, 7)}-01`);
-  const [endDate, setEndDate] = useState(lastDayOfMonth(today));
-  const [categoryId, setCategoryId] = useState('');
-  const [rolloverEnabled, setRolloverEnabled] = useState(false);
-  const [thresholds, setThresholds] = useState<number[]>([...ALERT_LEVELS]);
+  const [name, setName] = useState(editing?.name ?? '');
+  const [currency, setCurrency] = useState(editing?.currency ?? 'USD');
+  const [amount, setAmount] = useState(editing ? minorToDecimal(editing.amountMinor, getCurrency(editing.currency).minorDigits) : '');
+  const [periodKind, setPeriodKind] = useState<BudgetPeriodKind>(editing?.periodKind ?? 'monthly');
+  const [startDate, setStartDate] = useState(editing?.startDate ?? `${today.slice(0, 7)}-01`);
+  const [endDate, setEndDate] = useState(editing?.endDate ?? lastDayOfMonth(today));
+  const [categoryId, setCategoryId] = useState(editing?.categoryId ?? '');
+  const [rolloverEnabled, setRolloverEnabled] = useState(editing?.rolloverEnabled ?? false);
+  const [thresholds, setThresholds] = useState<number[]>(editing ? [...editing.thresholds] : [...ALERT_LEVELS]);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -89,17 +100,30 @@ function NewBudgetForm({ categories, onDone }: { categories: Category[]; onDone:
     setSaving(true);
     setError(null);
     try {
-      await createBudget({
-        name,
-        amountMinor: parseMinor(amount, getCurrency(currency)),
-        currency,
-        periodKind,
-        startDate,
-        endDate: isCustom ? endDate : null,
-        categoryId: categoryId || null,
-        rolloverEnabled: !isCustom && rolloverEnabled,
-        thresholds,
-      });
+      const amountMinor = parseMinor(amount, getCurrency(currency));
+      if (editing) {
+        await updateBudget(editing.id, {
+          name,
+          amountMinor,
+          startDate,
+          endDate: isCustom ? endDate : null,
+          categoryId: categoryId || null,
+          rolloverEnabled: !isCustom && rolloverEnabled,
+          thresholds,
+        });
+      } else {
+        await createBudget({
+          name,
+          amountMinor,
+          currency,
+          periodKind,
+          startDate,
+          endDate: isCustom ? endDate : null,
+          categoryId: categoryId || null,
+          rolloverEnabled: !isCustom && rolloverEnabled,
+          thresholds,
+        });
+      }
       onDone();
     } catch (err) {
       setError(errorMessage(lang, err));
@@ -115,7 +139,7 @@ function NewBudgetForm({ categories, onDone }: { categories: Category[]; onDone:
           <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
         <Field label={t('accounts.currency')}>
-          <select className={inputClass} value={currency} onChange={(e) => setCurrency(e.target.value)}>
+          <select className={inputClass} value={currency} disabled={editing !== null} onChange={(e) => setCurrency(e.target.value)}>
             {DEFAULT_CURRENCIES.map((c) => (
               <option key={c.code} value={c.code}>
                 {c.code}
@@ -127,7 +151,12 @@ function NewBudgetForm({ categories, onDone }: { categories: Category[]; onDone:
           <input className={`${inputClass} num`} dir="ltr" inputMode="decimal" placeholder="0.00" value={amount} onChange={(e) => setAmount(e.target.value)} />
         </Field>
         <Field label={t('budget.period')}>
-          <select className={inputClass} value={periodKind} onChange={(e) => setPeriodKind(e.target.value as BudgetPeriodKind)}>
+          <select
+            className={inputClass}
+            value={periodKind}
+            disabled={editing !== null}
+            onChange={(e) => setPeriodKind(e.target.value as BudgetPeriodKind)}
+          >
             {PERIOD_KINDS.map((kind) => (
               <option key={kind} value={kind}>
                 {t(`budget.period.${kind}` as TranslationKey)}
@@ -207,7 +236,12 @@ function BudgetCard({ budget, status, categories }: BudgetCardProps) {
   const t = useT();
   const lang = usePreferences((s) => s.language);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  if (editing) {
+    return <BudgetForm categories={categories} editing={budget} onDone={() => setEditing(false)} />;
+  }
 
   const scope =
     budget.categoryId === null ? t('budget.allExpenses') : categoryName(categories.find((c) => c.id === budget.categoryId), t) || '—';
@@ -327,9 +361,14 @@ function BudgetCard({ budget, status, categories }: BudgetCardProps) {
             </div>
           </div>
         ) : (
-          <Button variant="danger" onClick={() => setConfirmDelete(true)}>
-            {t('budget.deleteBudget')}
-          </Button>
+          <>
+            <Button variant="ghost" onClick={() => setEditing(true)}>
+              {t('common.edit')}
+            </Button>
+            <Button variant="danger" onClick={() => setConfirmDelete(true)}>
+              {t('budget.deleteBudget')}
+            </Button>
+          </>
         )}
       </div>
     </Card>
