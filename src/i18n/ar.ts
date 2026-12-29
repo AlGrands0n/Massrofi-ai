@@ -28,6 +28,7 @@ export const ar: Record<TranslationKey, string> = {
   'common.add': 'إضافة',
   'common.archive': 'أرشفة',
   'common.close': 'إغلاق',
+  'common.confirm': 'تأكيد',
   'common.loading': 'جارٍ التحميل…',
   'common.optional': 'اختياري',
   'common.saved': 'تم الحفظ',

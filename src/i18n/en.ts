@@ -26,6 +26,7 @@ export const en = {
   'common.add': 'Add',
   'common.archive': 'Archive',
   'common.close': 'Close',
+  'common.confirm': 'Confirm',
   'common.loading': 'Loading…',
   'common.optional': 'Optional',
   'common.saved': 'Saved',
