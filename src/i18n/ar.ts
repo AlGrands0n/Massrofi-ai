@@ -199,4 +199,11 @@ export const ar: Record<TranslationKey, string> = {
   'error.WITHDRAWAL_EXCEEDS_SAVED': 'السحب أكبر من المبلغ المدخر في هذا الهدف.',
   'error.INSUFFICIENT_FUNDS': 'الرصيد في هذا الحساب غير كافٍ لإتمام العملية.',
   'error.CONTRIBUTION_NOT_FOUND': 'سجل الادخار غير موجود.',
+  'error.PERSON_REQUIRED': 'أدخل اسم الشخص.',
+  'error.DEBT_NOT_FOUND': 'الدين غير موجود.',
+  'error.DEBT_HAS_PAYMENTS': 'سُجلت دفعات على هذا الدين، لذلك لا يمكن حذفه. سيبقى سجله محفوظاً.',
+  'error.PAYMENT_EXCEEDS_REMAINING': 'الدفعة أكبر من المبلغ المتبقي.',
+  'error.PAYMENT_NOT_FOUND': 'الدفعة غير موجودة.',
+  'error.DUE_BEFORE_ORIGINAL': 'تاريخ الاستحقاق لا يمكن أن يسبق تاريخ البداية.',
+  'error.AMOUNT_BELOW_PAID': 'لا يمكن أن يقل المبلغ عما سُدِّد بالفعل.',
 };

@@ -197,6 +197,13 @@ export const en = {
   'error.WITHDRAWAL_EXCEEDS_SAVED': 'The withdrawal is larger than the amount saved in this goal.',
   'error.INSUFFICIENT_FUNDS': 'The account does not have enough money for this.',
   'error.CONTRIBUTION_NOT_FOUND': 'Savings record not found.',
+  'error.PERSON_REQUIRED': 'Enter the person’s name.',
+  'error.DEBT_NOT_FOUND': 'Debt not found.',
+  'error.DEBT_HAS_PAYMENTS': 'This debt has payments recorded, so it cannot be deleted. Its history is kept.',
+  'error.PAYMENT_EXCEEDS_REMAINING': 'The payment is larger than the remaining balance.',
+  'error.PAYMENT_NOT_FOUND': 'Payment not found.',
+  'error.DUE_BEFORE_ORIGINAL': 'The due date cannot be before the start date.',
+  'error.AMOUNT_BELOW_PAID': 'The amount cannot be less than what has already been paid.',
 } as const;
 
 export type TranslationKey = keyof typeof en;
