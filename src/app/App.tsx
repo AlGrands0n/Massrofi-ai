@@ -5,6 +5,7 @@ import { ensureDefaultCategories } from '../database/repositories/categories';
 import { AccountsPage } from '../modules/accounts/AccountsPage';
 import { DashboardPage } from '../modules/dashboard/DashboardPage';
 import { MorePage } from '../modules/more/MorePage';
+import { OperationsPage } from '../modules/operations/OperationsPage';
 import { SettingsPage } from '../modules/settings/SettingsPage';
 import { ComingSoonPage } from '../modules/common/ComingSoonPage';
 import { usePreferences } from './preferences';
@@ -41,7 +42,7 @@ export default function App() {
       <Routes>
         <Route element={<AppShell />}>
           <Route index element={<DashboardPage />} />
-          <Route path="operations" element={<ComingSoonPage labelKey="nav.operations" />} />
+          <Route path="operations" element={<OperationsPage />} />
           <Route path="budget" element={<ComingSoonPage labelKey="nav.budget" />} />
           <Route path="reports" element={<ComingSoonPage labelKey="nav.reports" />} />
           <Route path="more" element={<MorePage />} />
