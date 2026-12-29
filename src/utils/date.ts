@@ -37,6 +37,16 @@ export function addDays(iso: string, days: number): string {
   return date.toISOString().slice(0, 10);
 }
 
+/**
+ * A given day of a month (month is 1–12), clamped to that month's last day, so day 31 becomes
+ * the 28th or 29th in February.
+ */
+export function clampedDate(year: number, month: number, day: number): string {
+  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const d = Math.min(day, last);
+  return `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
 /** Today's date in the device's local time zone, as YYYY-MM-DD. */
 export function todayIso(now: Date = new Date()): string {
   const y = now.getFullYear();

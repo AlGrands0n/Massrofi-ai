@@ -1,6 +1,8 @@
 import Dexie, { type Table } from 'dexie';
 import type {
   Account,
+  Bill,
+  BillPayment,
   Budget,
   Category,
   Debt,
@@ -25,6 +27,8 @@ export class MasroofiDB extends Dexie {
   debts!: Table<Debt, string>;
   debtPayments!: Table<DebtPayment, string>;
   budgets!: Table<Budget, string>;
+  bills!: Table<Bill, string>;
+  billPayments!: Table<BillPayment, string>;
 
   constructor(name = 'masroofi') {
     super(name);
@@ -43,6 +47,11 @@ export class MasroofiDB extends Dexie {
     });
     this.version(3).stores({
       budgets: 'id, categoryId',
+    });
+    // v4 adds bills. Due dates are computed from each bill's schedule, so only paid dates are stored.
+    this.version(4).stores({
+      bills: 'id, accountId, categoryId',
+      billPayments: 'id, billId, transactionId',
     });
   }
 }

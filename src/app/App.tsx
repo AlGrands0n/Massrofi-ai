@@ -7,6 +7,7 @@ import { DashboardPage } from '../modules/dashboard/DashboardPage';
 import { MorePage } from '../modules/more/MorePage';
 import { OperationsPage } from '../modules/operations/OperationsPage';
 import { CategoriesPage } from '../modules/categories/CategoriesPage';
+import { BillsPage } from '../modules/bills/BillsPage';
 import { BudgetPage } from '../modules/budget/BudgetPage';
 import { SavingsPage } from '../modules/savings/SavingsPage';
 import { DebtsPage } from '../modules/debts/DebtsPage';
@@ -54,6 +55,7 @@ export default function App() {
           <Route path="categories" element={<CategoriesPage />} />
           <Route path="savings" element={<SavingsPage />} />
           <Route path="debts" element={<DebtsPage />} />
+          <Route path="bills" element={<BillsPage />} />
           <Route path="calendar" element={<ComingSoonPage labelKey="more.calendar" />} />
           <Route path="purchases" element={<ComingSoonPage labelKey="more.purchases" />} />
           <Route path="challenges" element={<ComingSoonPage labelKey="more.challenges" />} />

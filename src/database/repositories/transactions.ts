@@ -92,9 +92,14 @@ export async function updateTransaction(id: string, patch: Partial<NewTransactio
 }
 
 export async function deleteTransaction(id: string): Promise<void> {
-  const existing = await db.transactions.get(id);
-  if (!existing) throw new DomainError('TRANSACTION_NOT_FOUND');
-  await db.transactions.delete(id);
+  await db.transaction('rw', db.transactions, db.billPayments, async () => {
+    const existing = await db.transactions.get(id);
+    if (!existing) throw new DomainError('TRANSACTION_NOT_FOUND');
+    // A bill payment owns its transaction; it must be undone from the bill, not deleted here.
+    const paidBy = await db.billPayments.where('transactionId').equals(id).count();
+    if (paidBy > 0) throw new DomainError('TRANSACTION_LINKED_TO_BILL');
+    await db.transactions.delete(id);
+  });
 }
 
 /** Newest first. */

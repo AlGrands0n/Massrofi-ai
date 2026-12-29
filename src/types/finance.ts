@@ -138,6 +138,43 @@ export interface Budget {
   updatedAt: string;
 }
 
+export type BillFrequency = 'weekly' | 'monthly' | 'yearly';
+
+/** A recurring expense. Its due dates are computed from the schedule, never stored. */
+export interface Bill {
+  id: string;
+  name: string;
+  amountMinor: number;
+  /** Follows the account currency; paying creates an expense in this currency. */
+  currency: string;
+  /** Expense category the payment is recorded under. */
+  categoryId: string;
+  /** Account the payment is taken from. */
+  accountId: string;
+  frequency: BillFrequency;
+  /** First due date, YYYY-MM-DD. Monthly and yearly bills keep its day of month. */
+  firstDueDate: string;
+  /** No due dates after this day; null means open-ended. */
+  endDate: string | null;
+  archived: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * Record of one paid due date. The id is `${billId}|${dueDate}`, so each due date can be paid
+ * at most once, and reopening the app never creates a second record.
+ */
+export interface BillPayment {
+  id: string;
+  billId: string;
+  dueDate: string;
+  /** Date the payment was made; also the date of the expense transaction. */
+  paidOn: string;
+  transactionId: string;
+  createdAt: string;
+}
+
 /** out: I paid someone; in: someone paid me. */
 export type DebtFlow = 'in' | 'out';
 
