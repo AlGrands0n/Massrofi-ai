@@ -78,8 +78,10 @@ describe('transactionMatches', () => {
   });
 
   it('finds Arabic text regardless of spelling variants', () => {
-    const fields = ['قهوة الصباح'];
+    // The stored text uses ta marbuta (ة); the query types the same word with ه.
+    const fields = ['القهوة الصباحية'];
     expect(transactionMatches(tx(), { ...NO_FILTERS, query: 'القهوه' }, fields)).toBe(true);
+    expect(transactionMatches(tx(), { ...NO_FILTERS, query: 'الشاي' }, fields)).toBe(false);
   });
 });
 
