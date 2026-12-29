@@ -41,7 +41,8 @@ export function goalProgress(
   const remainingMinor = Math.max(0, goal.targetMinor - savedMinor);
   const complete = remainingMinor === 0;
   const positiveSaved = BigInt(Math.max(0, savedMinor));
-  const percent = Number((positiveSaved * 10000n) / BigInt(goal.targetMinor)) / 100;
+  const basisPoints = (positiveSaved * 10000n) / BigInt(goal.targetMinor);
+  const percent = Number(basisPoints > 10000n ? 10000n : basisPoints) / 100;
 
   let requiredMonthlyMinor: number | null = null;
   if (goal.targetDate && goal.status === 'active' && !complete) {
