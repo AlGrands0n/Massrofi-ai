@@ -74,12 +74,19 @@ export async function archiveAccount(id: string): Promise<void> {
 
 /** Balances for every account (active and archived), read in one consistent snapshot. */
 export async function getAccountBalances(): Promise<Map<string, number>> {
-  return db.transaction('r', db.accounts, db.transactions, db.transfers, async () => {
-    const [accounts, transactions, transfers] = await Promise.all([
-      db.accounts.toArray(),
-      db.transactions.toArray(),
-      db.transfers.toArray(),
-    ]);
-    return new Map(accounts.map((a) => [a.id, computeAccountBalance(a, transactions, transfers)]));
-  });
+  return db.transaction(
+    'r',
+    [db.accounts, db.transactions, db.transfers, db.savingsContributions, db.debtPayments],
+    async () => {
+      const [accounts, transactions, transfers, savingsContributions, debtPayments] = await Promise.all([
+        db.accounts.toArray(),
+        db.transactions.toArray(),
+        db.transfers.toArray(),
+        db.savingsContributions.toArray(),
+        db.debtPayments.toArray(),
+      ]);
+      const movements = { transactions, transfers, savingsContributions, debtPayments };
+      return new Map(accounts.map((a) => [a.id, computeAccountBalance(a, movements)]));
+    },
+  );
 }

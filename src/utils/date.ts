@@ -6,6 +6,25 @@ export function isIsoDate(value: string): boolean {
   return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
 }
 
+const DAY_MS = 86_400_000;
+
+function toUtcDay(iso: string): number {
+  const [y, m, d] = iso.split('-').map(Number);
+  return Date.UTC(y, m - 1, d) / DAY_MS;
+}
+
+/** Whole days from `from` to `to` (negative when `to` is earlier). Calendar-only, no time zones. */
+export function daysBetween(from: string, to: string): number {
+  return toUtcDay(to) - toUtcDay(from);
+}
+
+/** Adds whole days to a YYYY-MM-DD date. */
+export function addDays(iso: string, days: number): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d + days));
+  return date.toISOString().slice(0, 10);
+}
+
 /** Today's date in the device's local time zone, as YYYY-MM-DD. */
 export function todayIso(now: Date = new Date()): string {
   const y = now.getFullYear();

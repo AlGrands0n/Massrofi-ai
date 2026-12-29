@@ -1,5 +1,14 @@
 import Dexie, { type Table } from 'dexie';
-import type { Account, Category, Transaction, Transfer } from '../types/finance';
+import type {
+  Account,
+  Category,
+  Debt,
+  DebtPayment,
+  SavingsContribution,
+  SavingsGoal,
+  Transaction,
+  Transfer,
+} from '../types/finance';
 
 /**
  * Local IndexedDB database. Add new schema changes as a new `this.version(n)` block
@@ -10,6 +19,10 @@ export class MasroofiDB extends Dexie {
   categories!: Table<Category, string>;
   transactions!: Table<Transaction, string>;
   transfers!: Table<Transfer, string>;
+  savingsGoals!: Table<SavingsGoal, string>;
+  savingsContributions!: Table<SavingsContribution, string>;
+  debts!: Table<Debt, string>;
+  debtPayments!: Table<DebtPayment, string>;
 
   constructor(name = 'masroofi') {
     super(name);
@@ -18,6 +31,13 @@ export class MasroofiDB extends Dexie {
       categories: 'id, kind, key, sortOrder',
       transactions: 'id, accountId, categoryId, date, type',
       transfers: 'id, fromAccountId, toAccountId, date',
+    });
+    // v2 adds savings and debts. Existing tables are untouched, so no upgrade function is needed.
+    this.version(2).stores({
+      savingsGoals: 'id, status, priority',
+      savingsContributions: 'id, goalId, accountId, date',
+      debts: 'id, direction, dueDate',
+      debtPayments: 'id, debtId, accountId, date',
     });
   }
 }

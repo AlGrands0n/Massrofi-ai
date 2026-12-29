@@ -64,3 +64,70 @@ export interface Transfer {
   createdAt: string;
   updatedAt: string;
 }
+
+export type SavingsPriority = 'low' | 'medium' | 'high';
+export type SavingsGoalStatus = 'active' | 'completed' | 'cancelled';
+
+export interface SavingsGoal {
+  id: string;
+  name: string;
+  targetMinor: number;
+  currency: string;
+  /** YYYY-MM-DD or null when the goal has no deadline. */
+  targetDate: string | null;
+  description: string;
+  priority: SavingsPriority;
+  status: SavingsGoalStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** deposit moves money from an account into a goal; withdrawal moves it back. */
+export type ContributionKind = 'deposit' | 'withdrawal';
+
+export interface SavingsContribution {
+  id: string;
+  goalId: string;
+  kind: ContributionKind;
+  amountMinor: number;
+  currency: string;
+  accountId: string;
+  date: string;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type DebtDirection = 'owed_by_me' | 'owed_to_me';
+
+export interface Debt {
+  id: string;
+  direction: DebtDirection;
+  personName: string;
+  amountMinor: number;
+  currency: string;
+  originalDate: string;
+  /** YYYY-MM-DD or null when there is no due date. */
+  dueDate: string | null;
+  description: string;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** out: I paid someone; in: someone paid me. */
+export type DebtFlow = 'in' | 'out';
+
+export interface DebtPayment {
+  id: string;
+  debtId: string;
+  amountMinor: number;
+  currency: string;
+  flow: DebtFlow;
+  /** Account the money moved through; null when the payment was not tied to an account. */
+  accountId: string | null;
+  date: string;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+}

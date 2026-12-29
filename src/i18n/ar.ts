@@ -163,4 +163,12 @@ export const ar: Record<TranslationKey, string> = {
   'error.TRANSFER_NOT_FOUND': 'التحويل غير موجود.',
   'error.INVALID_NUMBER': 'أدخل رقماً صالحاً.',
   'error.TOO_MANY_DECIMALS': 'عدد الخانات العشرية أكثر مما تسمح به هذه العملة.',
+  'error.ACCOUNT_REQUIRED': 'اختر حساباً.',
+  'error.GOAL_NOT_FOUND': 'هدف الادخار غير موجود.',
+  'error.GOAL_NOT_ACTIVE': 'هدف الادخار هذا غير نشط.',
+  'error.GOAL_HAS_CONTRIBUTIONS': 'لهذا الهدف سجلات ادخار، لذلك لا يمكن حذفه. ألغِه بعد تفريغه.',
+  'error.GOAL_HAS_SAVINGS': 'اسحب المبلغ المدخر في هذا الهدف قبل إلغائه.',
+  'error.WITHDRAWAL_EXCEEDS_SAVED': 'السحب أكبر من المبلغ المدخر في هذا الهدف.',
+  'error.INSUFFICIENT_FUNDS': 'الرصيد في هذا الحساب غير كافٍ لإتمام العملية.',
+  'error.CONTRIBUTION_NOT_FOUND': 'سجل الادخار غير موجود.',
 };

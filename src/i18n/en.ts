@@ -161,6 +161,14 @@ export const en = {
   'error.TRANSFER_NOT_FOUND': 'Transfer not found.',
   'error.INVALID_NUMBER': 'Enter a valid number.',
   'error.TOO_MANY_DECIMALS': 'Too many decimal places for this currency.',
+  'error.ACCOUNT_REQUIRED': 'Choose an account.',
+  'error.GOAL_NOT_FOUND': 'Savings goal not found.',
+  'error.GOAL_NOT_ACTIVE': 'This savings goal is not active.',
+  'error.GOAL_HAS_CONTRIBUTIONS': 'This goal has savings records, so it cannot be deleted. Cancel it once it is empty instead.',
+  'error.GOAL_HAS_SAVINGS': 'Withdraw the money saved in this goal before cancelling it.',
+  'error.WITHDRAWAL_EXCEEDS_SAVED': 'The withdrawal is larger than the amount saved in this goal.',
+  'error.INSUFFICIENT_FUNDS': 'The account does not have enough money for this.',
+  'error.CONTRIBUTION_NOT_FOUND': 'Savings record not found.',
 } as const;
 
 export type TranslationKey = keyof typeof en;
