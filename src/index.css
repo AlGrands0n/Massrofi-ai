@@ -1,0 +1,50 @@
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Dark Premium is the default. Light and dark values are switched by the .dark class. */
+:root {
+  --c-base: 246 247 249;
+  --c-card: 255 255 255;
+  --c-raised: 240 242 245;
+  --c-border: 222 226 232;
+  --c-ink: 17 19 24;
+  --c-ink-muted: 102 108 120;
+  --c-gain: 5 150 105;
+  --c-loss: 220 38 38;
+  --c-accent: 13 148 136;
+  --c-info: 59 130 246;
+  color-scheme: light;
+}
+
+.dark {
+  --c-base: 5 6 7;
+  --c-card: 16 18 21;
+  --c-raised: 24 27 31;
+  --c-border: 38 42 48;
+  --c-ink: 236 238 241;
+  --c-ink-muted: 139 146 156;
+  --c-gain: 52 211 153;
+  --c-loss: 248 113 113;
+  --c-accent: 45 212 191;
+  --c-info: 96 165 250;
+  color-scheme: dark;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  @apply bg-surface-base text-ink font-sans antialiased;
+  overflow-x: hidden;
+}
+
+/* Numbers always read left-to-right, even inside Arabic text. */
+.num {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
