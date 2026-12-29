@@ -8,6 +8,7 @@ import { MorePage } from '../modules/more/MorePage';
 import { OperationsPage } from '../modules/operations/OperationsPage';
 import { CategoriesPage } from '../modules/categories/CategoriesPage';
 import { SavingsPage } from '../modules/savings/SavingsPage';
+import { DebtsPage } from '../modules/debts/DebtsPage';
 import { SettingsPage } from '../modules/settings/SettingsPage';
 import { ComingSoonPage } from '../modules/common/ComingSoonPage';
 import { usePreferences } from './preferences';
@@ -51,7 +52,7 @@ export default function App() {
           <Route path="accounts" element={<AccountsPage />} />
           <Route path="categories" element={<CategoriesPage />} />
           <Route path="savings" element={<SavingsPage />} />
-          <Route path="debts" element={<ComingSoonPage labelKey="more.debts" />} />
+          <Route path="debts" element={<DebtsPage />} />
           <Route path="calendar" element={<ComingSoonPage labelKey="more.calendar" />} />
           <Route path="purchases" element={<ComingSoonPage labelKey="more.purchases" />} />
           <Route path="challenges" element={<ComingSoonPage labelKey="more.challenges" />} />
