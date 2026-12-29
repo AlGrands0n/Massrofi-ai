@@ -1,7 +1,7 @@
 import { db } from '../db';
 import type { Category, TransactionType } from '../../types/finance';
 import { createAccount, getAccountBalances, archiveAccount } from './accounts';
-import { ensureDefaultCategories, listCategories, deleteCategory } from './categories';
+import { ensureDefaultCategories, listCategories, deleteCategory, createCategory, updateCategory } from './categories';
 import { createTransaction, updateTransaction, deleteTransaction, listTransactions } from './transactions';
 import { createTransfer } from './transfers';
 
@@ -129,6 +129,34 @@ describe('category deletion', () => {
     const bonuses = await categoryByKey('income', 'bonuses');
     await deleteCategory(bonuses.id);
     expect((await listCategories('income')).some((c) => c.id === bonuses.id)).toBe(false);
+  });
+});
+
+describe('category editing', () => {
+  it('renames custom categories but keeps built-in names translated by key', async () => {
+    const custom = await createCategory({ name: '  Coffee  ', kind: 'expense', color: '#000000', icon: 'coffee' });
+    expect(custom.name).toBe('Coffee');
+    const renamed = await updateCategory(custom.id, { name: 'Cafes', color: '#111111' });
+    expect(renamed.name).toBe('Cafes');
+    expect(renamed.color).toBe('#111111');
+
+    const food = await categoryByKey('expense', 'food');
+    const updated = await updateCategory(food.id, { name: 'Changed', color: '#222222' });
+    expect(updated.name).toBe('Food and Drinks');
+    expect(updated.color).toBe('#222222');
+  });
+
+  it('archives and restores a category without deleting it', async () => {
+    const food = await categoryByKey('expense', 'food');
+    await updateCategory(food.id, { archived: true });
+    expect((await listCategories('expense')).some((c) => c.id === food.id)).toBe(false);
+    await updateCategory(food.id, { archived: false });
+    expect((await listCategories('expense')).some((c) => c.id === food.id)).toBe(true);
+  });
+
+  it('rejects an empty name for a custom category', async () => {
+    const custom = await createCategory({ name: 'X', kind: 'income', color: '#000000', icon: 'tag' });
+    await expect(updateCategory(custom.id, { name: '   ' })).rejects.toMatchObject({ code: 'NAME_REQUIRED' });
   });
 });
 

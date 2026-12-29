@@ -112,6 +112,20 @@ export const en = {
   'ops.deleteConfirm': 'Delete this operation? Balances will be recalculated.',
   'ops.noAccounts': 'Add an account before recording operations.',
 
+  'more.categories': 'Categories',
+  'categories.title': 'Categories',
+  'categories.new': 'New category',
+  'categories.color': 'Color',
+  'categories.expense': 'Expense categories',
+  'categories.income': 'Income categories',
+  'categories.usage': '{count} operations',
+  'categories.restore': 'Restore',
+  'categories.deleteConfirm': 'Delete this category?',
+  'categories.archiveHint': 'Categories used by operations are archived instead of deleted, so history stays correct.',
+
+  'dashboard.recent': 'Recent activity',
+  'dashboard.viewAll': 'View all',
+
   'comingSoon.title': 'Not built yet',
   'comingSoon.body': 'This section belongs to a later build phase and is not functional yet.',
 

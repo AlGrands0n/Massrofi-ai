@@ -99,6 +99,36 @@ export async function archiveCategory(id: string): Promise<void> {
   if (updated === 0) throw new DomainError('CATEGORY_NOT_FOUND');
 }
 
+export interface CategoryPatch {
+  name?: string;
+  color?: string;
+  icon?: string;
+  archived?: boolean;
+}
+
+/**
+ * Updates a category. Built-in categories keep their translated name (their key is the
+ * source of truth), but their color, icon and archived state can still change.
+ */
+export async function updateCategory(id: string, patch: CategoryPatch): Promise<Category> {
+  return db.transaction('rw', db.categories, async () => {
+    const existing = await db.categories.get(id);
+    if (!existing) throw new DomainError('CATEGORY_NOT_FOUND');
+    const requestedName = patch.name?.trim();
+    if (patch.name !== undefined && !requestedName) throw new DomainError('NAME_REQUIRED');
+    const next: Category = {
+      ...existing,
+      name: existing.key === null && requestedName !== undefined ? requestedName : existing.name,
+      color: patch.color ?? existing.color,
+      icon: patch.icon ?? existing.icon,
+      archived: patch.archived ?? existing.archived,
+      updatedAt: new Date().toISOString(),
+    };
+    await db.categories.put(next);
+    return next;
+  });
+}
+
 /** Deletes a category only when no transaction references it, so history stays intact. */
 export async function deleteCategory(id: string): Promise<void> {
   await db.transaction('rw', db.categories, db.transactions, async () => {

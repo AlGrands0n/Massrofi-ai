@@ -1,12 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
 import { getAccountBalances, listAccounts } from '../../database/repositories/accounts';
+import { listCategories } from '../../database/repositories/categories';
 import { listTransactions } from '../../database/repositories/transactions';
 import { useT } from '../../i18n/translate';
 import { sumMinor } from '../../services/finance/money';
 import { monthKey, totalsForPeriod, type PeriodTotals } from '../../services/finance/summary';
 import { todayIso } from '../../utils/date';
 import { Button, Card, EmptyState, Money, PageHeader } from '../../components/common/ui';
+import { categoryName } from '../operations/shared';
 
 interface CurrencyOverview {
   currency: string;
@@ -14,15 +16,18 @@ interface CurrencyOverview {
   month: PeriodTotals;
 }
 
+const RECENT_LIMIT = 5;
+
 export function DashboardPage() {
   const t = useT();
   const data = useLiveQuery(async () => {
-    const [accounts, balances, transactions] = await Promise.all([
+    const [accounts, balances, transactions, categories] = await Promise.all([
       listAccounts(),
       getAccountBalances(),
       listTransactions(),
+      listCategories(undefined, true),
     ]);
-    return { accounts, balances, transactions };
+    return { accounts, balances, transactions, categories };
   }, []);
 
   if (!data) return <p className="text-sm text-ink-muted">{t('common.loading')}</p>;
@@ -36,6 +41,9 @@ export function DashboardPage() {
     ),
     month: totalsForPeriod(data.transactions, currency, (date) => monthKey(date) === current),
   }));
+
+  const categoryById = new Map(data.categories.map((c) => [c.id, c]));
+  const recent = data.transactions.slice(0, RECENT_LIMIT);
 
   return (
     <div className="flex flex-col gap-4">
@@ -95,6 +103,38 @@ export function DashboardPage() {
               )}
             </Card>
           ))}
+
+          <Card>
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="font-semibold">{t('dashboard.recent')}</h2>
+              <Link to="/operations" className="text-sm text-accent">
+                {t('dashboard.viewAll')}
+              </Link>
+            </div>
+            {recent.length === 0 ? (
+              <p className="text-sm text-ink-muted">{t('ops.empty')}</p>
+            ) : (
+              <ul className="flex flex-col divide-y divide-surface-border">
+                {recent.map((tx) => {
+                  const category = categoryById.get(tx.categoryId);
+                  return (
+                    <li key={tx.id} className="flex items-center justify-between gap-3 py-2.5">
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-medium">{tx.description || categoryName(category, t)}</div>
+                        <div className="num text-xs text-ink-muted">{tx.date}</div>
+                      </div>
+                      <Money
+                        minor={tx.type === 'income' ? tx.amountMinor : -tx.amountMinor}
+                        currency={tx.currency}
+                        tone={tx.type === 'income' ? 'gain' : 'loss'}
+                        signed
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Card>
         </>
       )}
     </div>

@@ -114,6 +114,20 @@ export const ar: Record<TranslationKey, string> = {
   'ops.deleteConfirm': 'هل تريد حذف هذه العملية؟ ستُعاد حساب الأرصدة.',
   'ops.noAccounts': 'أضف حساباً قبل تسجيل العمليات.',
 
+  'more.categories': 'التصنيفات',
+  'categories.title': 'التصنيفات',
+  'categories.new': 'تصنيف جديد',
+  'categories.color': 'اللون',
+  'categories.expense': 'تصنيفات المصروفات',
+  'categories.income': 'تصنيفات الدخل',
+  'categories.usage': '{count} عملية',
+  'categories.restore': 'استعادة',
+  'categories.deleteConfirm': 'هل تريد حذف هذا التصنيف؟',
+  'categories.archiveHint': 'التصنيفات المستخدمة في عمليات تُؤرشف ولا تُحذف، حتى يبقى السجل صحيحاً.',
+
+  'dashboard.recent': 'النشاط الأخير',
+  'dashboard.viewAll': 'عرض الكل',
+
   'comingSoon.title': 'لم يُنجز بعد',
   'comingSoon.body': 'هذا القسم ضمن مرحلة بناء لاحقة وليس وظيفياً بعد.',
 
