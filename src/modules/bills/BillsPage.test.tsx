@@ -12,7 +12,7 @@ beforeEach(async () => {
 });
 
 describe('BillsPage', () => {
-  it('shows a bill due today as due and lists it under all bills', async () => {
+  it('shows a bill due today as due, and lists it under all bills', async () => {
     const account = await createAccount({
       name: 'Bank',
       type: 'bank',
@@ -34,8 +34,10 @@ describe('BillsPage', () => {
 
     render(<BillsPage />);
 
-    // Once in the due-date list and once in the bill card.
-    expect((await screen.findAllByText('Electricity')).length).toBe(2);
+    // The due-date list and the bill card both show the name. The next monthly due date falls
+    // inside the 31-day window too, so the list can show it again: assert at least two matches.
+    const matches = await screen.findAllByText('Electricity');
+    expect(matches.length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('مستحقة اليوم')).toBeInTheDocument();
   });
 });
