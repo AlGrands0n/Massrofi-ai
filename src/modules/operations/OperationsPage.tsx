@@ -7,8 +7,17 @@ import { deleteTransaction, listTransactions } from '../../database/repositories
 import { deleteTransfer, listTransfers } from '../../database/repositories/transfers';
 import { errorMessage, useT } from '../../i18n/translate';
 import { usePreferences } from '../../app/preferences';
+import type { TranslationKey } from '../../i18n/en';
 import type { Account, Category, Transaction, TransactionType, Transfer } from '../../types/finance';
-import { Button, Card, EmptyState, Money, PageHeader } from '../../components/common/ui';
+import { Button, Card, EmptyState, Field, Money, PageHeader, inputClass } from '../../components/common/ui';
+import {
+  NO_FILTERS,
+  hasActiveFilters,
+  transactionMatches,
+  transferMatches,
+  type OperationFilters,
+  type OperationKind,
+} from '../../services/finance/filters';
 import { TransactionForm } from './TransactionForm';
 import { TransferForm } from './TransferForm';
 import { categoryName } from './shared';
@@ -22,12 +31,16 @@ type Row =
   | { key: string; date: string; createdAt: string; kind: 'transaction'; item: Transaction }
   | { key: string; date: string; createdAt: string; kind: 'transfer'; item: Transfer };
 
+const KINDS: readonly OperationKind[] = ['all', 'income', 'expense', 'transfer'];
+
 export function OperationsPage() {
   const t = useT();
   const lang = usePreferences((s) => s.language);
   const [form, setForm] = useState<FormState>({ kind: 'closed' });
   const [confirmKey, setConfirmKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [filters, setFilters] = useState<OperationFilters>(NO_FILTERS);
+  const [showFilters, setShowFilters] = useState(false);
 
   const data = useLiveQuery(async () => {
     const [accounts, categories, transactions, transfers] = await Promise.all([
@@ -61,6 +74,27 @@ export function OperationsPage() {
       item,
     })),
   ].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
+
+  const searchableTransaction = (tx: Transaction): string[] => [
+    tx.description,
+    tx.notes,
+    tx.paymentMethod,
+    tx.tags.join(' '),
+    categoryName(categoryById.get(tx.categoryId), t),
+    accountById.get(tx.accountId)?.name ?? '',
+  ];
+  const searchableTransfer = (tr: Transfer): string[] => [
+    t('ops.transferLabel'),
+    tr.notes,
+    accountById.get(tr.fromAccountId)?.name ?? '',
+    accountById.get(tr.toAccountId)?.name ?? '',
+  ];
+  const visibleRows = rows.filter((row) =>
+    row.kind === 'transaction'
+      ? transactionMatches(row.item, filters, searchableTransaction(row.item))
+      : transferMatches(row.item, filters, searchableTransfer(row.item)),
+  );
+  const filtersActive = hasActiveFilters(filters);
 
   async function handleDelete(row: Row) {
     setError(null);
@@ -116,13 +150,80 @@ export function OperationsPage() {
           ) : null}
           {form.kind === 'transfer' ? <TransferForm accounts={activeAccounts} onDone={closeForm} /> : null}
 
+          {rows.length > 0 ? (
+            <Card className="flex flex-col gap-3">
+              <div className="flex items-center gap-2">
+                <input
+                  type="search"
+                  className={`${inputClass} flex-1`}
+                  placeholder={t('ops.searchPlaceholder')}
+                  aria-label={t('ops.searchPlaceholder')}
+                  value={filters.query}
+                  onChange={(e) => setFilters({ ...filters, query: e.target.value })}
+                />
+                <Button variant="ghost" aria-pressed={showFilters} onClick={() => setShowFilters((open) => !open)}>
+                  {t('ops.filters')}
+                </Button>
+              </div>
+
+              {showFilters ? (
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label={t('ops.type')}>
+                    <select className={inputClass} value={filters.kind} onChange={(e) => setFilters({ ...filters, kind: e.target.value as OperationKind })}>
+                      {KINDS.map((kind) => (
+                        <option key={kind} value={kind}>
+                          {t(`ops.kind.${kind}` as TranslationKey)}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label={t('ops.account')}>
+                    <select className={inputClass} value={filters.accountId ?? ''} onChange={(e) => setFilters({ ...filters, accountId: e.target.value || null })}>
+                      <option value="">{t('ops.allAccounts')}</option>
+                      {data.accounts.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.name}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label={t('ops.category')}>
+                    <select className={inputClass} value={filters.categoryId ?? ''} onChange={(e) => setFilters({ ...filters, categoryId: e.target.value || null })}>
+                      <option value="">{t('ops.allCategories')}</option>
+                      {data.categories.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {categoryName(c, t)}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label={t('ops.from')}>
+                    <input type="date" className={`${inputClass} num`} dir="ltr" value={filters.from ?? ''} onChange={(e) => setFilters({ ...filters, from: e.target.value || null })} />
+                  </Field>
+                  <Field label={t('ops.to')}>
+                    <input type="date" className={`${inputClass} num`} dir="ltr" value={filters.to ?? ''} onChange={(e) => setFilters({ ...filters, to: e.target.value || null })} />
+                  </Field>
+                  <div className="flex items-end">
+                    <Button variant="ghost" className="w-full" disabled={!filtersActive} onClick={() => setFilters(NO_FILTERS)}>
+                      {t('ops.resetFilters')}
+                    </Button>
+                  </div>
+                </div>
+              ) : null}
+
+              {filtersActive ? <p className="text-xs text-ink-muted">{t('ops.resultsCount', { count: visibleRows.length })}</p> : null}
+            </Card>
+          ) : null}
+
           {error ? <p className="text-sm text-loss">{error}</p> : null}
 
           {rows.length === 0 ? (
             <EmptyState message={t('ops.empty')} />
+          ) : visibleRows.length === 0 ? (
+            <EmptyState message={t('ops.noMatches')} />
           ) : (
             <ul className="flex flex-col gap-3">
-              {rows.map((row) => {
+              {visibleRows.map((row) => {
                 const isConfirming = confirmKey === row.key;
                 const deleteControl = isConfirming ? (
                   <div className="flex flex-col gap-2 rounded-xl bg-loss/10 p-3 text-sm">
