@@ -115,6 +115,29 @@ export interface Debt {
   updatedAt: string;
 }
 
+export type BudgetPeriodKind = 'weekly' | 'monthly' | 'custom';
+
+export interface Budget {
+  id: string;
+  name: string;
+  amountMinor: number;
+  currency: string;
+  periodKind: BudgetPeriodKind;
+  /** First day the budget applies, YYYY-MM-DD. */
+  startDate: string;
+  /** Required for custom periods; null otherwise. */
+  endDate: string | null;
+  /** null means the budget covers all expenses in the currency. */
+  categoryId: string | null;
+  /** Carry unused amount (or overspend) into the next period. Not available for custom periods. */
+  rolloverEnabled: boolean;
+  /** Percent levels that trigger an alert, e.g. [50, 75, 90, 100]. */
+  thresholds: number[];
+  archived: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 /** out: I paid someone; in: someone paid me. */
 export type DebtFlow = 'in' | 'out';
 

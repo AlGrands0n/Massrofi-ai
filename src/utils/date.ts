@@ -18,6 +18,18 @@ export function daysBetween(from: string, to: string): number {
   return toUtcDay(to) - toUtcDay(from);
 }
 
+/** Day of week, 0 = Sunday … 6 = Saturday. */
+export function dayOfWeek(iso: string): number {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+
+/** Last calendar day of the month that contains the given date. */
+export function lastDayOfMonth(iso: string): string {
+  const [y, m] = iso.split('-').map(Number);
+  return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+}
+
 /** Adds whole days to a YYYY-MM-DD date. */
 export function addDays(iso: string, days: number): string {
   const [y, m, d] = iso.split('-').map(Number);

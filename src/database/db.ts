@@ -1,6 +1,7 @@
 import Dexie, { type Table } from 'dexie';
 import type {
   Account,
+  Budget,
   Category,
   Debt,
   DebtPayment,
@@ -23,6 +24,7 @@ export class MasroofiDB extends Dexie {
   savingsContributions!: Table<SavingsContribution, string>;
   debts!: Table<Debt, string>;
   debtPayments!: Table<DebtPayment, string>;
+  budgets!: Table<Budget, string>;
 
   constructor(name = 'masroofi') {
     super(name);
@@ -38,6 +40,9 @@ export class MasroofiDB extends Dexie {
       savingsContributions: 'id, goalId, accountId, date',
       debts: 'id, direction, dueDate',
       debtPayments: 'id, debtId, accountId, date',
+    });
+    this.version(3).stores({
+      budgets: 'id, categoryId',
     });
   }
 }

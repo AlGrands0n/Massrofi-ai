@@ -231,4 +231,8 @@ export const ar: Record<TranslationKey, string> = {
   'error.PAYMENT_NOT_FOUND': 'الدفعة غير موجودة.',
   'error.DUE_BEFORE_ORIGINAL': 'تاريخ الاستحقاق لا يمكن أن يسبق تاريخ البداية.',
   'error.AMOUNT_BELOW_PAID': 'لا يمكن أن يقل المبلغ عما سُدِّد بالفعل.',
+  'error.THRESHOLD_INVALID': 'يجب أن تكون مستويات التنبيه نسباً صحيحة من 1 إلى 200، ومستوى واحد على الأقل.',
+  'error.BUDGET_RANGE_INVALID': 'الميزانية المخصصة تحتاج تاريخ نهاية لا يسبق تاريخ البداية.',
+  'error.ROLLOVER_NOT_FOR_CUSTOM': 'ترحيل الرصيد غير متاح للفترات المخصصة.',
+  'error.BUDGET_NOT_FOUND': 'الميزانية غير موجودة.',
 };

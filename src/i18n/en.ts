@@ -229,6 +229,10 @@ export const en = {
   'error.PAYMENT_NOT_FOUND': 'Payment not found.',
   'error.DUE_BEFORE_ORIGINAL': 'The due date cannot be before the start date.',
   'error.AMOUNT_BELOW_PAID': 'The amount cannot be less than what has already been paid.',
+  'error.THRESHOLD_INVALID': 'Alert levels must be whole percentages from 1 to 200, with at least one level.',
+  'error.BUDGET_RANGE_INVALID': 'A custom budget needs an end date on or after its start date.',
+  'error.ROLLOVER_NOT_FOR_CUSTOM': 'Rollover is not available for custom periods.',
+  'error.BUDGET_NOT_FOUND': 'Budget not found.',
 } as const;
 
 export type TranslationKey = keyof typeof en;
