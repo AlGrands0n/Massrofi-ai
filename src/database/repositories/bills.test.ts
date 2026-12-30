@@ -130,4 +130,24 @@ describe('bills', () => {
     await updateBill(kept.id, { archived: true });
     await expect(payOccurrence(kept.id, '2026-01-15', '2026-01-15')).rejects.toMatchObject({ code: 'BILL_ARCHIVED' });
   });
+
+  it('records a receipt as income that raises the balance, and needs an income category', async () => {
+    const bank = await createAccount(accountInput('Bank', 100000));
+    const expense = (await listCategories('expense'))[0];
+    const income = (await listCategories('income'))[0];
+
+    await expect(createBill(billInput({ kind: 'income', accountId: bank.id, categoryId: expense.id }))).rejects.toMatchObject({
+      code: 'CATEGORY_TYPE_MISMATCH',
+    });
+
+    const salary = await createBill(
+      billInput({ name: 'Salary', kind: 'income', accountId: bank.id, categoryId: income.id, amountMinor: 250000 }),
+    );
+    expect(salary.kind).toBe('income');
+    await payOccurrence(salary.id, '2026-02-15', '2026-02-15');
+
+    const [received] = await listTransactions();
+    expect(received).toMatchObject({ type: 'income', amountMinor: 250000, description: 'Salary' });
+    expect((await getAccountBalances()).get(bank.id)).toBe(350000);
+  });
 });

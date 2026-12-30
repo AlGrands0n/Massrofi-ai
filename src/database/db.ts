@@ -53,6 +53,17 @@ export class MasroofiDB extends Dexie {
       bills: 'id, accountId, categoryId',
       billPayments: 'id, billId, transactionId',
     });
+    // v5 adds the income/expense kind to bills. Rows written before it were all expenses.
+    this.version(5)
+      .stores({ bills: 'id, accountId, categoryId' })
+      .upgrade((tx) =>
+        tx
+          .table('bills')
+          .toCollection()
+          .modify((bill: Record<string, unknown>) => {
+            if (bill.kind === undefined) bill.kind = 'expense';
+          }),
+      );
   }
 }
 

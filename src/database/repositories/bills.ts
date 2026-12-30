@@ -1,5 +1,5 @@
 import { db } from '../db';
-import type { Bill, BillFrequency, BillPayment } from '../../types/finance';
+import type { Bill, BillFrequency, BillKind, BillPayment } from '../../types/finance';
 import { DomainError } from '../../services/errors';
 import { isScheduledDate } from '../../services/finance/bills';
 import { isIsoDate } from '../../utils/date';
@@ -8,6 +8,8 @@ import { createTransaction } from './transactions';
 
 export interface NewBillInput {
   name: string;
+  /** Defaults to expense. */
+  kind?: BillKind;
   amountMinor: number;
   accountId: string;
   categoryId: string;
@@ -18,6 +20,7 @@ export interface NewBillInput {
 
 export interface BillPatch {
   name?: string;
+  kind?: BillKind;
   amountMinor?: number;
   accountId?: string;
   categoryId?: string;
@@ -27,7 +30,7 @@ export interface BillPatch {
   archived?: boolean;
 }
 
-type BillFieldsInput = Omit<NewBillInput, 'endDate'> & { endDate: string | null };
+type BillFieldsInput = Omit<NewBillInput, 'endDate' | 'kind'> & { kind: BillKind; endDate: string | null };
 type BillFields = Omit<Bill, 'id' | 'archived' | 'createdAt' | 'updatedAt'>;
 
 const BILL_TABLES = () => [db.bills, db.billPayments, db.transactions, db.accounts, db.categories];
@@ -37,7 +40,10 @@ export function billPaymentId(billId: string, dueDate: string): string {
   return `${billId}|${dueDate}`;
 }
 
-/** Validates the combined fields. The currency is taken from the account, so they always agree. */
+/**
+ * Validates the combined fields. The currency is taken from the account, so they always agree.
+ * The category must be of the same kind as the entry: an income cannot be filed as an expense.
+ */
 async function prepareFields(input: BillFieldsInput): Promise<BillFields> {
   const name = input.name.trim();
   if (!name) throw new DomainError('NAME_REQUIRED');
@@ -51,10 +57,11 @@ async function prepareFields(input: BillFieldsInput): Promise<BillFields> {
   if (account.archived) throw new DomainError('ACCOUNT_ARCHIVED');
   const category = await db.categories.get(input.categoryId);
   if (!category) throw new DomainError('CATEGORY_NOT_FOUND');
-  if (category.kind !== 'expense') throw new DomainError('CATEGORY_TYPE_MISMATCH');
+  if (category.kind !== input.kind) throw new DomainError('CATEGORY_TYPE_MISMATCH');
   if (category.archived) throw new DomainError('CATEGORY_ARCHIVED');
   return {
     name,
+    kind: input.kind,
     amountMinor: input.amountMinor,
     currency: account.currency,
     accountId: input.accountId,
@@ -67,7 +74,7 @@ async function prepareFields(input: BillFieldsInput): Promise<BillFields> {
 
 export async function createBill(input: NewBillInput): Promise<Bill> {
   return db.transaction('rw', BILL_TABLES(), async () => {
-    const fields = await prepareFields({ ...input, endDate: input.endDate ?? null });
+    const fields = await prepareFields({ ...input, kind: input.kind ?? 'expense', endDate: input.endDate ?? null });
     const now = new Date().toISOString();
     const bill: Bill = { id: newId(), ...fields, archived: false, createdAt: now, updatedAt: now };
     await db.bills.add(bill);
@@ -76,8 +83,8 @@ export async function createBill(input: NewBillInput): Promise<Bill> {
 }
 
 /**
- * Once a bill has payments, its schedule and account are fixed: those payments were made under
- * them. Name, amount, category, end date and archive status can still change.
+ * Once a bill has payments, its kind, schedule and account are fixed: those payments were made
+ * under them. Name, amount, category, end date and archive status can still change.
  */
 export async function updateBill(id: string, patch: BillPatch): Promise<Bill> {
   return db.transaction('rw', BILL_TABLES(), async () => {
@@ -85,6 +92,7 @@ export async function updateBill(id: string, patch: BillPatch): Promise<Bill> {
     if (!existing) throw new DomainError('BILL_NOT_FOUND');
     const fields = await prepareFields({
       name: patch.name ?? existing.name,
+      kind: patch.kind ?? existing.kind,
       amountMinor: patch.amountMinor ?? existing.amountMinor,
       accountId: patch.accountId ?? existing.accountId,
       categoryId: patch.categoryId ?? existing.categoryId,
@@ -93,6 +101,7 @@ export async function updateBill(id: string, patch: BillPatch): Promise<Bill> {
       endDate: patch.endDate !== undefined ? patch.endDate : existing.endDate,
     });
     const scheduleChanged =
+      fields.kind !== existing.kind ||
       fields.accountId !== existing.accountId ||
       fields.frequency !== existing.frequency ||
       fields.firstDueDate !== existing.firstDueDate;
@@ -132,8 +141,9 @@ export async function deleteBill(id: string): Promise<void> {
 }
 
 /**
- * Pays one due date: records an expense on the bill's account and stores the payment, in one
- * transaction, so a crash can never leave a payment without its expense or the reverse.
+ * Pays or receives one due date: records a transaction on the bill's account (expense or income,
+ * matching the bill's kind) and stores the payment, in one transaction, so a crash can never leave
+ * a payment without its transaction or the reverse.
  */
 export async function payOccurrence(billId: string, dueDate: string, paidOn: string): Promise<BillPayment> {
   return db.transaction('rw', BILL_TABLES(), async () => {
@@ -145,8 +155,8 @@ export async function payOccurrence(billId: string, dueDate: string, paidOn: str
     const id = billPaymentId(billId, dueDate);
     if (await db.billPayments.get(id)) throw new DomainError('BILL_ALREADY_PAID');
 
-    const expense = await createTransaction({
-      type: 'expense',
+    const transaction = await createTransaction({
+      type: bill.kind,
       amountMinor: bill.amountMinor,
       currency: bill.currency,
       accountId: bill.accountId,
@@ -159,7 +169,7 @@ export async function payOccurrence(billId: string, dueDate: string, paidOn: str
       billId,
       dueDate,
       paidOn,
-      transactionId: expense.id,
+      transactionId: transaction.id,
       createdAt: new Date().toISOString(),
     };
     await db.billPayments.add(payment);
@@ -167,7 +177,7 @@ export async function payOccurrence(billId: string, dueDate: string, paidOn: str
   });
 }
 
-/** Undoes a payment and removes the expense it created. */
+/** Undoes a payment or receipt and removes the transaction it created. */
 export async function unpayOccurrence(billId: string, dueDate: string): Promise<void> {
   await db.transaction('rw', BILL_TABLES(), async () => {
     const payment = await db.billPayments.get(billPaymentId(billId, dueDate));

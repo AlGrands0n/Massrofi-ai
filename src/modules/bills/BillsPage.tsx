@@ -18,11 +18,12 @@ import type { TranslationKey } from '../../i18n/en';
 import { getCurrency, parseMinor } from '../../services/finance/money';
 import { billWindow, dueDatesBetween, nextDueDate, occurrenceState, type OccurrenceState } from '../../services/finance/bills';
 import { todayIso } from '../../utils/date';
-import type { Account, Bill, BillFrequency, Category } from '../../types/finance';
+import type { Account, Bill, BillFrequency, BillKind, Category } from '../../types/finance';
 import { Button, Card, EmptyState, Field, Money, PageHeader, inputClass } from '../../components/common/ui';
 import { accountLabel, categoryName } from '../operations/shared';
 
 const FREQUENCIES: readonly BillFrequency[] = ['monthly', 'weekly', 'yearly'];
+const KINDS: readonly BillKind[] = ['expense', 'income'];
 
 interface DueRow {
   bill: Bill;
@@ -38,7 +39,7 @@ export function BillsPage() {
       listBills(),
       listBillPayments(),
       listAccounts(),
-      listCategories('expense', true),
+      listCategories(undefined, true),
     ]);
     return { bills, payments, accounts, categories };
   }, []);
@@ -115,7 +116,10 @@ function DueRowItem({ row, today }: { row: DueRow; today: string }) {
   const lang = usePreferences((s) => s.language);
   const [error, setError] = useState<string | null>(null);
   const paid = row.state === 'paid';
+  const income = row.bill.kind === 'income';
   const tone = row.state === 'overdue' ? 'text-loss' : paid ? 'text-gain' : 'text-ink-muted';
+  // Income is received rather than paid, so the wording follows the kind.
+  const stateKey = paid && income ? 'bills.state.received' : `bills.state.${row.state}`;
 
   async function handleToggle() {
     setError(null);
@@ -137,13 +141,13 @@ function DueRowItem({ row, today }: { row: DueRow; today: string }) {
           </div>
         </div>
         <div className="text-end">
-          <Money minor={row.bill.amountMinor} currency={row.bill.currency} />
-          <div className={`text-xs font-semibold ${tone}`}>{t(`bills.state.${row.state}` as TranslationKey)}</div>
+          <Money minor={row.bill.amountMinor} currency={row.bill.currency} signed={income} />
+          <div className={`text-xs font-semibold ${tone}`}>{t(stateKey as TranslationKey)}</div>
         </div>
       </div>
       {error ? <p className="text-sm text-loss">{error}</p> : null}
       <Button variant={paid ? 'ghost' : 'primary'} className="self-start" onClick={() => void handleToggle()}>
-        {paid ? t('bills.undo') : t('bills.pay')}
+        {paid ? t('bills.undo') : income ? t('bills.receive') : t('bills.pay')}
       </Button>
     </Card>
   );
@@ -154,6 +158,7 @@ function NewBillForm({ accounts, categories, onDone }: { accounts: Account[]; ca
   const lang = usePreferences((s) => s.language);
   const today = todayIso();
   const [name, setName] = useState('');
+  const [kind, setKind] = useState<BillKind>('expense');
   const [accountId, setAccountId] = useState('');
   const [amount, setAmount] = useState('');
   const [categoryId, setCategoryId] = useState('');
@@ -175,7 +180,9 @@ function NewBillForm({ accounts, categories, onDone }: { accounts: Account[]; ca
   }
 
   const selectedAccount: Account | undefined = accounts.find((a) => a.id === accountId) ?? accounts[0];
-  const selectedCategoryId = categories.some((c) => c.id === categoryId) ? categoryId : (categories[0]?.id ?? '');
+  // Only categories of the chosen kind are offered: an income cannot be filed as an expense.
+  const kindCategories = categories.filter((c) => c.kind === kind && !c.archived);
+  const selectedCategoryId = kindCategories.some((c) => c.id === categoryId) ? categoryId : (kindCategories[0]?.id ?? '');
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -185,6 +192,7 @@ function NewBillForm({ accounts, categories, onDone }: { accounts: Account[]; ca
     try {
       await createBill({
         name,
+        kind,
         amountMinor: parseMinor(amount, getCurrency(selectedAccount.currency)),
         accountId: selectedAccount.id,
         categoryId: selectedCategoryId,
@@ -203,6 +211,22 @@ function NewBillForm({ accounts, categories, onDone }: { accounts: Account[]; ca
   return (
     <Card>
       <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
+        <Field label={t('ops.type')}>
+          <select
+            className={inputClass}
+            value={kind}
+            onChange={(e) => {
+              setKind(e.target.value as BillKind);
+              setCategoryId('');
+            }}
+          >
+            {KINDS.map((k) => (
+              <option key={k} value={k}>
+                {t(`bills.kind.${k}` as TranslationKey)}
+              </option>
+            ))}
+          </select>
+        </Field>
         <Field label={t('bills.name')}>
           <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
@@ -221,7 +245,7 @@ function NewBillForm({ accounts, categories, onDone }: { accounts: Account[]; ca
         <p className="-mt-2 text-xs text-ink-muted">{t('bills.currencyHint')}</p>
         <Field label={t('ops.category')}>
           <select className={inputClass} value={selectedCategoryId} onChange={(e) => setCategoryId(e.target.value)}>
-            {categories.map((c) => (
+            {kindCategories.map((c) => (
               <option key={c.id} value={c.id}>
                 {categoryName(c, t)}
               </option>
@@ -288,10 +312,11 @@ function BillCard({ bill, accountName, categories, hasPayments, nextDue }: BillC
         <div className="min-w-0">
           <div className="truncate font-semibold">{bill.name}</div>
           <div className="text-xs text-ink-muted">
-            {categoryName(category, t) || '—'} · {accountName} · {t(`bills.frequency.${bill.frequency}` as TranslationKey)}
+            {t(`bills.kind.${bill.kind}` as TranslationKey)} · {categoryName(category, t) || '—'} · {accountName} ·{' '}
+            {t(`bills.frequency.${bill.frequency}` as TranslationKey)}
           </div>
         </div>
-        <Money minor={bill.amountMinor} currency={bill.currency} />
+        <Money minor={bill.amountMinor} currency={bill.currency} signed={bill.kind === 'income'} />
       </div>
 
       <dl className="grid grid-cols-2 gap-3 text-sm">

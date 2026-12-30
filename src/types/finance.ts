@@ -140,14 +140,18 @@ export interface Budget {
 
 export type BillFrequency = 'weekly' | 'monthly' | 'yearly';
 
-/** A recurring expense. Its due dates are computed from the schedule, never stored. */
+/** expense: a bill paid out of an account. income: money received on a schedule, such as a salary. */
+export type BillKind = 'expense' | 'income';
+
+/** A recurring entry. Its due dates are computed from the schedule, never stored. */
 export interface Bill {
   id: string;
   name: string;
+  kind: BillKind;
   amountMinor: number;
-  /** Follows the account currency; paying creates an expense in this currency. */
+  /** Follows the account currency; paying or receiving creates a transaction in this currency. */
   currency: string;
-  /** Expense category the payment is recorded under. */
+  /** Category of the matching kind (expense or income) the transaction is recorded under. */
   categoryId: string;
   /** Account the payment is taken from. */
   accountId: string;
