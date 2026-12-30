@@ -1,5 +1,4 @@
 import type { Bill, BillPayment, Transaction } from '../../types/finance';
-import { newId } from '../../utils/id';
 import { eventsByDay, monthGrid, type CalendarSources } from './calendar';
 
 const stamp = '2026-12-01T00:00:00.000Z';
