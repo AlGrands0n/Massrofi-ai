@@ -47,6 +47,13 @@ export function clampedDate(year: number, month: number, day: number): string {
   return `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
 
+/** Adds whole months to a YYYY-MM-DD date, keeping the day of month (clamped to the target month's length). */
+export function addMonths(iso: string, months: number): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  const total = m - 1 + months;
+  return clampedDate(y + Math.floor(total / 12), (((total % 12) + 12) % 12) + 1, d);
+}
+
 /** Today's date in the device's local time zone, as YYYY-MM-DD. */
 export function todayIso(now: Date = new Date()): string {
   const y = now.getFullYear();

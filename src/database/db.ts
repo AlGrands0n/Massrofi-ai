@@ -7,6 +7,7 @@ import type {
   Category,
   Debt,
   DebtPayment,
+  Purchase,
   SavingsContribution,
   SavingsGoal,
   Transaction,
@@ -29,6 +30,7 @@ export class MasroofiDB extends Dexie {
   budgets!: Table<Budget, string>;
   bills!: Table<Bill, string>;
   billPayments!: Table<BillPayment, string>;
+  purchases!: Table<Purchase, string>;
 
   constructor(name = 'masroofi') {
     super(name);
@@ -64,6 +66,10 @@ export class MasroofiDB extends Dexie {
             if (bill.kind === undefined) bill.kind = 'expense';
           }),
       );
+    // v6 adds planned purchases. Nothing existing changes, so no upgrade function is needed.
+    this.version(6).stores({
+      purchases: 'id, status, currency',
+    });
   }
 }
 

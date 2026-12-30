@@ -179,6 +179,25 @@ export interface BillPayment {
   createdAt: string;
 }
 
+export type PurchaseStatus = 'planned' | 'bought';
+
+/**
+ * Something the user plans to buy. Whether it is affordable, and when, is computed from balances
+ * and recent cash flow, so no estimate is stored.
+ */
+export interface Purchase {
+  id: string;
+  name: string;
+  priceMinor: number;
+  currency: string;
+  /** Day the user wants the money ready by, YYYY-MM-DD; null when there is no deadline. */
+  targetDate: string | null;
+  notes: string;
+  status: PurchaseStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
 /** out: I paid someone; in: someone paid me. */
 export type DebtFlow = 'in' | 'out';
 
