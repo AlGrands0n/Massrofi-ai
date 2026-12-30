@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { usePreferences, type Language, type ThemeMode } from '../../app/preferences';
 import { useT } from '../../i18n/translate';
 import type { TranslationKey } from '../../i18n/en';
@@ -58,6 +59,41 @@ export function SettingsPage() {
           ))}
         </div>
       </Card>
+
+      <NotificationsCard />
     </div>
+  );
+}
+
+function NotificationsCard() {
+  const t = useT();
+  const enabled = usePreferences((s) => s.notificationsEnabled);
+  const setEnabled = usePreferences((s) => s.setNotificationsEnabled);
+  const [message, setMessage] = useState<string | null>(null);
+
+  async function toggle() {
+    setMessage(null);
+    if (enabled) {
+      setEnabled(false);
+      return;
+    }
+    if (!('Notification' in window)) {
+      setMessage(t('settings.notifications.unsupported'));
+      return;
+    }
+    const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+    if (permission === 'granted') setEnabled(true);
+    else setMessage(t('settings.notifications.denied'));
+  }
+
+  return (
+    <Card className="flex flex-col gap-3">
+      <h2 className="text-sm font-semibold text-ink-muted">{t('settings.notifications')}</h2>
+      <p className="text-sm text-ink-muted">{t('settings.notifications.hint')}</p>
+      <Button variant={enabled ? 'primary' : 'ghost'} aria-pressed={enabled} onClick={() => void toggle()}>
+        {enabled ? t('settings.notifications.on') : t('settings.notifications.off')}
+      </Button>
+      {message ? <p className="text-sm text-loss">{message}</p> : null}
+    </Card>
   );
 }

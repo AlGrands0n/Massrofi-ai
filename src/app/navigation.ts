@@ -11,6 +11,7 @@ import {
   Receipt,
   Settings,
   ShoppingCart,
+  StickyNote,
   Tags,
   Trophy,
   Wallet,
@@ -43,6 +44,7 @@ export const MORE_NAV: readonly NavItem[] = [
   { path: '/purchases', labelKey: 'more.purchases', icon: ShoppingCart },
   { path: '/categories', labelKey: 'more.categories', icon: Tags },
   { path: '/challenges', labelKey: 'more.challenges', icon: Trophy },
+  { path: '/notes', labelKey: 'more.notes', icon: StickyNote },
   { path: '/calculators', labelKey: 'more.calculators', icon: Calculator },
   { path: '/settings', labelKey: 'more.settings', icon: Settings },
 ];

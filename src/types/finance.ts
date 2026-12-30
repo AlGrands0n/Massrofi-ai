@@ -198,6 +198,44 @@ export interface Purchase {
   updatedAt: string;
 }
 
+/**
+ * ladder: week k saves k × step (so the total grows each week). fixed: the same step every week.
+ * nospend: a window of days in which nothing is spent.
+ */
+export type ChallengeKind = 'ladder' | 'fixed' | 'nospend';
+
+export interface Challenge {
+  id: string;
+  name: string;
+  kind: ChallengeKind;
+  currency: string;
+  /** Amount for week 1 (ladder) or every week (fixed), in minor units. Zero for no-spend. */
+  stepMinor: number;
+  /** Number of weeks for ladder and fixed challenges, or days for no-spend challenges. */
+  length: number;
+  /** First day of the challenge, YYYY-MM-DD. */
+  startDate: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** A week of a savings challenge the user marked as saved. The id is `${challengeId}|${week}`. */
+export interface ChallengeCheck {
+  id: string;
+  challengeId: string;
+  week: number;
+  checkedOn: string;
+  createdAt: string;
+}
+
+export interface Note {
+  id: string;
+  title: string;
+  body: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 /** out: I paid someone; in: someone paid me. */
 export type DebtFlow = 'in' | 'out';
 

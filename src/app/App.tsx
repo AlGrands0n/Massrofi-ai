@@ -16,10 +16,14 @@ import { SavingsPage } from '../modules/savings/SavingsPage';
 import { DebtsPage } from '../modules/debts/DebtsPage';
 import { SettingsPage } from '../modules/settings/SettingsPage';
 import { ComingSoonPage } from '../modules/common/ComingSoonPage';
+import { ChallengesPage } from '../modules/challenges/ChallengesPage';
+import { NotesPage } from '../modules/notes/NotesPage';
 import { usePreferences } from './preferences';
+import { useReminderNotifications } from './useReminderNotifications';
 
 export default function App() {
   const language = usePreferences((s) => s.language);
+  useReminderNotifications();
   const theme = usePreferences((s) => s.theme);
 
   useEffect(() => {
@@ -61,7 +65,8 @@ export default function App() {
           <Route path="bills" element={<BillsPage />} />
           <Route path="calendar" element={<CalendarPage />} />
           <Route path="purchases" element={<PurchasesPage />} />
-          <Route path="challenges" element={<ComingSoonPage labelKey="more.challenges" />} />
+          <Route path="notes" element={<NotesPage />} />
+          <Route path="challenges" element={<ChallengesPage />} />
           <Route path="calculators" element={<CalculatorsPage />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

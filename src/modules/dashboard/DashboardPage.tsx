@@ -3,14 +3,17 @@ import { Link } from 'react-router-dom';
 import { getAccountBalances, listAccounts } from '../../database/repositories/accounts';
 import { listCategories } from '../../database/repositories/categories';
 import { listTransactions } from '../../database/repositories/transactions';
+import { loadReminderData } from '../../database/reminderData';
 import { useT } from '../../i18n/translate';
 import { sumMinor } from '../../services/finance/money';
+import { upcomingReminders } from '../../services/finance/reminders';
 import { monthKey, totalsForPeriod, type PeriodTotals } from '../../services/finance/summary';
 import { expenseBreakdown, monthlyFlow, type ExpenseBreakdown, type MonthFlow } from '../../services/finance/charts';
 import { todayIso } from '../../utils/date';
 import { Button, Card, EmptyState, Money, PageHeader } from '../../components/common/ui';
 import { categoryName } from '../operations/shared';
 import { CategoryBreakdown, MonthlyFlowChart } from './SpendingCharts';
+import { RemindersCard } from './RemindersCard';
 
 interface CurrencyOverview {
   currency: string;
@@ -24,17 +27,21 @@ interface CurrencyOverview {
 const RECENT_LIMIT = 5;
 const TREND_MONTHS = 6;
 const CATEGORY_SLICES = 5;
+const REMINDER_DAYS = 3;
 
 export function DashboardPage() {
   const t = useT();
   const data = useLiveQuery(async () => {
-    const [accounts, balances, transactions, categories] = await Promise.all([
+    const today = todayIso();
+    const [accounts, balances, transactions, categories, reminderData] = await Promise.all([
       listAccounts(),
       getAccountBalances(),
       listTransactions(),
       listCategories(undefined, true),
+      loadReminderData(today),
     ]);
-    return { accounts, balances, transactions, categories };
+    const reminders = upcomingReminders({ today, days: REMINDER_DAYS, ...reminderData });
+    return { accounts, balances, transactions, categories, reminders };
   }, []);
 
   if (!data) return <p className="text-sm text-ink-muted">{t('common.loading')}</p>;
@@ -135,6 +142,8 @@ export function DashboardPage() {
               )}
             </Card>
           ))}
+
+          <RemindersCard reminders={data.reminders} />
 
           <Card>
             <div className="mb-3 flex items-center justify-between">

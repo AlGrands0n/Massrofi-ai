@@ -5,8 +5,11 @@ import type {
   BillPayment,
   Budget,
   Category,
+  Challenge,
+  ChallengeCheck,
   Debt,
   DebtPayment,
+  Note,
   Purchase,
   SavingsContribution,
   SavingsGoal,
@@ -31,6 +34,9 @@ export class MasroofiDB extends Dexie {
   bills!: Table<Bill, string>;
   billPayments!: Table<BillPayment, string>;
   purchases!: Table<Purchase, string>;
+  challenges!: Table<Challenge, string>;
+  challengeChecks!: Table<ChallengeCheck, string>;
+  notes!: Table<Note, string>;
 
   constructor(name = 'masroofi') {
     super(name);
@@ -69,6 +75,12 @@ export class MasroofiDB extends Dexie {
     // v6 adds planned purchases. Nothing existing changes, so no upgrade function is needed.
     this.version(6).stores({
       purchases: 'id, status, currency',
+    });
+    // v7 adds challenges, their weekly check-offs, and notes. Nothing existing changes.
+    this.version(7).stores({
+      challenges: 'id, kind',
+      challengeChecks: 'id, challengeId',
+      notes: 'id, updatedAt',
     });
   }
 }
