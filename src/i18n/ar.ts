@@ -193,6 +193,12 @@ export const ar: Record<TranslationKey, string> = {
 
   'dashboard.recent': 'النشاط الأخير',
   'dashboard.viewAll': 'عرض الكل',
+  'dashboard.trendTitle': 'آخر 6 أشهر',
+  'dashboard.breakdownTitle': 'المصروفات حسب الفئة هذا الشهر',
+  'dashboard.noExpenses': 'لا توجد مصروفات هذا الشهر.',
+  'dashboard.otherCategories': 'أخرى',
+  'dashboard.incomeSeries': 'الدخل',
+  'dashboard.expenseSeries': 'المصروفات',
 
   'comingSoon.title': 'لم يُنجز بعد',
   'comingSoon.body': 'هذا القسم ضمن مرحلة بناء لاحقة وليس وظيفياً بعد.',

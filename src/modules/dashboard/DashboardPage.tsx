@@ -6,17 +6,24 @@ import { listTransactions } from '../../database/repositories/transactions';
 import { useT } from '../../i18n/translate';
 import { sumMinor } from '../../services/finance/money';
 import { monthKey, totalsForPeriod, type PeriodTotals } from '../../services/finance/summary';
+import { expenseBreakdown, monthlyFlow, type ExpenseBreakdown, type MonthFlow } from '../../services/finance/charts';
 import { todayIso } from '../../utils/date';
 import { Button, Card, EmptyState, Money, PageHeader } from '../../components/common/ui';
 import { categoryName } from '../operations/shared';
+import { CategoryBreakdown, MonthlyFlowChart } from './SpendingCharts';
 
 interface CurrencyOverview {
   currency: string;
   balanceMinor: number;
   month: PeriodTotals;
+  flow: MonthFlow[];
+  breakdown: ExpenseBreakdown;
+  hasHistory: boolean;
 }
 
 const RECENT_LIMIT = 5;
+const TREND_MONTHS = 6;
+const CATEGORY_SLICES = 5;
 
 export function DashboardPage() {
   const t = useT();
@@ -40,6 +47,9 @@ export function DashboardPage() {
       data.accounts.filter((a) => a.currency === currency).map((a) => data.balances.get(a.id) ?? 0),
     ),
     month: totalsForPeriod(data.transactions, currency, (date) => monthKey(date) === current),
+    flow: monthlyFlow(data.transactions, currency, current, TREND_MONTHS),
+    breakdown: expenseBreakdown(data.transactions, currency, (date) => monthKey(date) === current, CATEGORY_SLICES),
+    hasHistory: data.transactions.some((tx) => tx.currency === currency),
   }));
 
   const categoryById = new Map(data.categories.map((c) => [c.id, c]));
@@ -100,6 +110,28 @@ export function DashboardPage() {
                     </dd>
                   </div>
                 </dl>
+              )}
+
+              {o.hasHistory && (
+                <>
+                  <section className="flex flex-col gap-2">
+                    <h3 className="text-sm font-semibold">{t('dashboard.trendTitle')}</h3>
+                    <MonthlyFlowChart flow={o.flow} currency={o.currency} />
+                  </section>
+                  <section className="flex flex-col gap-3">
+                    <h3 className="text-sm font-semibold">{t('dashboard.breakdownTitle')}</h3>
+                    {o.breakdown.items.length === 0 ? (
+                      <p className="text-sm text-ink-muted">{t('dashboard.noExpenses')}</p>
+                    ) : (
+                      <CategoryBreakdown
+                        breakdown={o.breakdown}
+                        currency={o.currency}
+                        nameOf={(id) => categoryName(categoryById.get(id), t)}
+                        otherLabel={t('dashboard.otherCategories')}
+                      />
+                    )}
+                  </section>
+                </>
               )}
             </Card>
           ))}

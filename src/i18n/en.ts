@@ -191,6 +191,12 @@ export const en = {
 
   'dashboard.recent': 'Recent activity',
   'dashboard.viewAll': 'View all',
+  'dashboard.trendTitle': 'Last 6 months',
+  'dashboard.breakdownTitle': 'Spending by category this month',
+  'dashboard.noExpenses': 'No expenses this month.',
+  'dashboard.otherCategories': 'Other',
+  'dashboard.incomeSeries': 'Income',
+  'dashboard.expenseSeries': 'Expenses',
 
   'comingSoon.title': 'Not built yet',
   'comingSoon.body': 'This section belongs to a later build phase and is not functional yet.',
