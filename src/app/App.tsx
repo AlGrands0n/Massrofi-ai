@@ -9,6 +9,7 @@ import { OperationsPage } from '../modules/operations/OperationsPage';
 import { CategoriesPage } from '../modules/categories/CategoriesPage';
 import { BillsPage } from '../modules/bills/BillsPage';
 import { BudgetPage } from '../modules/budget/BudgetPage';
+import { CalculatorsPage } from '../modules/calculators/CalculatorsPage';
 import { SavingsPage } from '../modules/savings/SavingsPage';
 import { DebtsPage } from '../modules/debts/DebtsPage';
 import { SettingsPage } from '../modules/settings/SettingsPage';
@@ -59,7 +60,7 @@ export default function App() {
           <Route path="calendar" element={<ComingSoonPage labelKey="more.calendar" />} />
           <Route path="purchases" element={<ComingSoonPage labelKey="more.purchases" />} />
           <Route path="challenges" element={<ComingSoonPage labelKey="more.challenges" />} />
-          <Route path="calculators" element={<ComingSoonPage labelKey="more.calculators" />} />
+          <Route path="calculators" element={<CalculatorsPage />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
