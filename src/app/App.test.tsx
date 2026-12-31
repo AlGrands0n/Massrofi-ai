@@ -1,15 +1,16 @@
 import { render, screen } from '@testing-library/react';
+import { db } from '../database/db';
 import App from './App';
 
-describe('App shell', () => {
-  it('renders the app name in the shell', () => {
-    render(<App />);
-    expect(screen.getAllByText(/مصروفي/).length).toBeGreaterThan(0);
-  });
+beforeEach(async () => {
+  await Promise.all(db.tables.map((t) => t.clear()));
+});
 
-  it('shows the five primary navigation tabs', () => {
+describe('App', () => {
+  it('opens on the overview, which asks for an account when none exists', async () => {
     render(<App />);
-    const nav = screen.getByRole('navigation', { name: 'الرئيسية' });
-    expect(nav.querySelectorAll('a')).toHaveLength(5);
+
+    expect(await screen.findByText('أضف حساباً لتبدأ بتتبع أموالك.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'نظرة عامة' })).toBeInTheDocument();
   });
 });
