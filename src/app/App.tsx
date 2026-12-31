@@ -15,9 +15,9 @@ import { CalculatorsPage } from '../modules/calculators/CalculatorsPage';
 import { SavingsPage } from '../modules/savings/SavingsPage';
 import { DebtsPage } from '../modules/debts/DebtsPage';
 import { SettingsPage } from '../modules/settings/SettingsPage';
-import { ComingSoonPage } from '../modules/common/ComingSoonPage';
 import { ChallengesPage } from '../modules/challenges/ChallengesPage';
 import { NotesPage } from '../modules/notes/NotesPage';
+import { ReportsPage } from '../modules/reports/ReportsPage';
 import { usePreferences } from './preferences';
 import { useReminderNotifications } from './useReminderNotifications';
 
@@ -56,7 +56,7 @@ export default function App() {
           <Route index element={<DashboardPage />} />
           <Route path="operations" element={<OperationsPage />} />
           <Route path="budget" element={<BudgetPage />} />
-          <Route path="reports" element={<ComingSoonPage labelKey="nav.reports" />} />
+          <Route path="reports" element={<ReportsPage />} />
           <Route path="more" element={<MorePage />} />
           <Route path="accounts" element={<AccountsPage />} />
           <Route path="categories" element={<CategoriesPage />} />
