@@ -17,11 +17,11 @@ if (!window.matchMedia) {
 }
 
 // jsdom does not implement ResizeObserver; Recharts' responsive containers need it. Sizes stay at zero in tests.
-if (!('ResizeObserver' in window)) {
+if (typeof globalThis.ResizeObserver === 'undefined') {
   class ResizeObserverStub {
     observe(): void {}
     unobserve(): void {}
     disconnect(): void {}
   }
-  window.ResizeObserver = ResizeObserverStub as unknown as typeof ResizeObserver;
+  globalThis.ResizeObserver = ResizeObserverStub as unknown as typeof ResizeObserver;
 }
