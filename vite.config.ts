@@ -12,7 +12,7 @@ export default defineConfig({
       includeAssets: ['icons/icon.svg'],
       manifest: false, // we ship public/manifest.webmanifest ourselves
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,webmanifest}'],
         navigateFallback: 'index.html',
       },
       devOptions: { enabled: false },

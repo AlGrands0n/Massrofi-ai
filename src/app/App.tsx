@@ -18,11 +18,16 @@ import { SettingsPage } from '../modules/settings/SettingsPage';
 import { ChallengesPage } from '../modules/challenges/ChallengesPage';
 import { NotesPage } from '../modules/notes/NotesPage';
 import { ReportsPage } from '../modules/reports/ReportsPage';
+import { LockScreen } from '../modules/security/LockScreen';
 import { usePreferences } from './preferences';
+import { useLock } from './lockStore';
 import { useReminderNotifications } from './useReminderNotifications';
+import { useAutoLock } from './useAutoLock';
 
 export default function App() {
   const language = usePreferences((s) => s.language);
+  const locked = useLock((s) => s.locked);
+  useAutoLock();
   useReminderNotifications();
   const theme = usePreferences((s) => s.theme);
 
@@ -48,6 +53,8 @@ export default function App() {
       console.error('Failed to seed default categories', error);
     });
   }, []);
+
+  if (locked) return <LockScreen />;
 
   return (
     <HashRouter>

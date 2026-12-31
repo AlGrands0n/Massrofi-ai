@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { usePreferences, type Language, type ThemeMode } from '../../app/preferences';
 import { useT } from '../../i18n/translate';
 import type { TranslationKey } from '../../i18n/en';
 import { Button, Card, PageHeader } from '../../components/common/ui';
+import { BackupCard } from './BackupCard';
+import { PinCard } from './PinCard';
 
 const LANGUAGES: readonly { value: Language; labelKey: TranslationKey }[] = [
   { value: 'ar', labelKey: 'settings.language' },
@@ -61,7 +63,43 @@ export function SettingsPage() {
       </Card>
 
       <NotificationsCard />
+
+      <OfflineCard />
+
+      <PinCard />
+
+      <BackupCard />
     </div>
+  );
+}
+
+function useOnline(): boolean {
+  const [online, setOnline] = useState(() => navigator.onLine);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    return () => {
+      window.removeEventListener('online', update);
+      window.removeEventListener('offline', update);
+    };
+  }, []);
+  return online;
+}
+
+/** Whether the service worker has taken control, which means the app can open without a connection. */
+function OfflineCard() {
+  const t = useT();
+  const online = useOnline();
+  const ready = 'serviceWorker' in navigator && navigator.serviceWorker.controller !== null;
+  return (
+    <Card className="flex flex-col gap-3">
+      <h2 className="text-sm font-semibold text-ink-muted">{t('settings.offline')}</h2>
+      <p className="text-sm">{ready ? t('settings.offline.ready') : t('settings.offline.notReady')}</p>
+      <p className="text-sm text-ink-muted">
+        {t('settings.connection')}: {online ? t('settings.online') : t('settings.offlineState')}
+      </p>
+    </Card>
   );
 }
 
