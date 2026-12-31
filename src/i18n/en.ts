@@ -316,6 +316,8 @@ export const en = {
     'Exports cover the selected period. PDF opens the print window, where you can choose “Save as PDF”.',
   'reports.exportFailed': 'The file could not be created. Please try again.',
   'reports.popupBlocked': 'Allow pop-ups for this site to print or save as PDF.',
+  'reports.pdfNative':
+    'PDF printing is not available in the Android app yet. Export Excel or CSV here, or print from the web version.',
   'lock.title': 'Masroofi is locked',
   'lock.hint': 'Enter your PIN to continue.',
   'lock.pinLabel': 'PIN',

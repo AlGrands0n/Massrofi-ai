@@ -19,7 +19,15 @@ import {
   type Period,
 } from '../../services/finance/reports';
 import { monthKey, totalsForPeriod } from '../../services/finance/summary';
-import { buildReportHtml, buildWorkbook, downloadFile, printHtml, toCsv, type Rows } from '../../services/export/files';
+import {
+  buildReportHtml,
+  buildWorkbook,
+  isNativeApp,
+  printHtml,
+  saveFile,
+  toCsv,
+  type Rows,
+} from '../../services/export/files';
 import { breakdownRows, summaryRows, transactionRows, type ExportNames } from '../../services/export/tables';
 import { todayIso } from '../../utils/date';
 import { Button, Card, EmptyState, Field, Money, PageHeader, inputClass } from '../../components/common/ui';
@@ -167,10 +175,14 @@ export function ReportsPage() {
 
   const categoriesTitle = `${t('reports.categoriesTitle')} ${currency}`;
 
-  const exportCsv = () => {
+  const exportCsv = async () => {
     setExportError(null);
-    const { transactions } = exportTables();
-    downloadFile(`${fileBase}.csv`, toCsv(withHeader(transactions)), CSV_TYPE);
+    try {
+      const { transactions } = exportTables();
+      await saveFile(`${fileBase}.csv`, toCsv(withHeader(transactions)), CSV_TYPE);
+    } catch {
+      setExportError(t('reports.exportFailed'));
+    }
   };
 
   const exportXlsx = async () => {
@@ -182,7 +194,7 @@ export function ReportsPage() {
         { name: t('reports.transactionsTitle'), rows: withHeader(tables.transactions) },
         { name: categoriesTitle, rows: withHeader(tables.categories) },
       ]);
-      downloadFile(`${fileBase}.xlsx`, bytes, XLSX_TYPE);
+      await saveFile(`${fileBase}.xlsx`, bytes, XLSX_TYPE);
     } catch {
       setExportError(t('reports.exportFailed'));
     }
@@ -190,6 +202,10 @@ export function ReportsPage() {
 
   const exportPdf = () => {
     setExportError(null);
+    if (isNativeApp()) {
+      setExportError(t('reports.pdfNative'));
+      return;
+    }
     const tables = exportTables();
     const html = buildReportHtml({
       title: t('reports.title'),
@@ -382,7 +398,7 @@ export function ReportsPage() {
       <Card className="flex flex-col gap-3">
         <h2 className="font-semibold">{t('reports.exportTitle')}</h2>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          <Button variant="ghost" onClick={exportCsv}>
+          <Button variant="ghost" onClick={() => void exportCsv()}>
             <Download size={18} aria-hidden="true" />
             {t('reports.exportCsv')}
           </Button>

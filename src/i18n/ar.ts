@@ -316,6 +316,8 @@ export const ar: Record<TranslationKey, string> = {
   'reports.exportNote': 'التصدير يشمل الفترة المختارة. ملف PDF يفتح نافذة الطباعة، واختر منها «حفظ كملف PDF».',
   'reports.exportFailed': 'تعذّر إنشاء الملف. حاول مرة أخرى.',
   'reports.popupBlocked': 'اسمح بالنوافذ المنبثقة لهذا الموقع للطباعة أو الحفظ كملف PDF.',
+  'reports.pdfNative':
+    'طباعة PDF غير متاحة في تطبيق Android بعد. صدّر ملف Excel أو CSV من هنا، أو اطبع من النسخة على الويب.',
   'lock.title': 'مصروفي مقفل',
   'lock.hint': 'أدخل رمز PIN للمتابعة.',
   'lock.pinLabel': 'رمز PIN',

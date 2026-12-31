@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core';
+
 /** A table cell: text, or a number that spreadsheets should treat as a figure. */
 export type Cell = string | number;
 export type Rows = readonly (readonly Cell[])[];
@@ -110,4 +112,39 @@ export function downloadFile(filename: string, data: BlobPart, type: string): vo
   link.click();
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** True inside the Android app. There, blob downloads and window.open printing do not work. */
+export function isNativeApp(): boolean {
+  return Capacitor.isNativePlatform();
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+  const chunk = 0x8000;
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+/**
+ * Saves a file where the platform allows it. On the web it downloads. In the Android app it writes the
+ * file to the app's cache folder and opens the share sheet, so the user can save it or send it on.
+ */
+export async function saveFile(filename: string, data: string | Uint8Array, type: string): Promise<void> {
+  const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data;
+  if (!isNativeApp()) {
+    downloadFile(filename, bytes, type);
+    return;
+  }
+  const { Filesystem, Directory } = await import('@capacitor/filesystem');
+  const { Share } = await import('@capacitor/share');
+  const written = await Filesystem.writeFile({
+    path: filename,
+    data: bytesToBase64(bytes),
+    directory: Directory.Cache,
+    recursive: true,
+  });
+  await Share.share({ title: filename, files: [written.uri] });
 }

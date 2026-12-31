@@ -10,7 +10,7 @@ import {
   restoreBackup,
   type BackupFile,
 } from '../../services/backup/backup';
-import { downloadFile } from '../../services/export/files';
+import { saveFile } from '../../services/export/files';
 
 interface Notice {
   tone: 'ok' | 'error';
@@ -29,7 +29,7 @@ export function BackupCard() {
     setBusy(true);
     try {
       const backup = await createBackup();
-      downloadFile(backupFileName(), JSON.stringify(backup, null, 2), 'application/json');
+      await saveFile(backupFileName(), JSON.stringify(backup, null, 2), 'application/json');
     } catch (error) {
       setNotice({ tone: 'error', text: errorMessage(lang, error) });
     } finally {
